@@ -1,0 +1,32 @@
+# .NET
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+artifacts/
+TestResults/
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+.npm/
+*.log
+
+# IDE
+.idea/
+.vscode/
+
+# Local secrets and environment
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.*.Local.json
+
+# OS
+.DS_Store
+Thumbs.db
