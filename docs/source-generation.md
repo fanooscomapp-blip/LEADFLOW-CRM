@@ -11,3 +11,6 @@ The workflow uses the official ABP CLI classic/layered application template with
 No production server is touched. No database password, OAuth secret, WhatsApp token, or other production credential is added. Configure secrets and environment-specific connection strings separately after reviewing the generated code.
 
 If generation or a build step fails, open the failed workflow run and inspect its logs before retrying. Do not deploy until the generated solution has passed review and the database migration strategy is confirmed.
+
+
+The first generation attempt successfully created the official ABP solution, but the backend build command initially ran from the repository root instead of the `aspnet-core` folder. The workflow has been corrected to build from the proper solution directory; this update triggers a fresh generation and validation run.
