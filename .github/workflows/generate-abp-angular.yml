@@ -2,18 +2,16 @@ name: Generate ABP Angular application
 
 on:
   workflow_dispatch:
-    inputs:
-      confirm:
-        description: "Type GENERATE to create the application source code"
-        required: true
-        type: string
+  push:
+    branches: [main]
+    paths:
+      - 'docs/source-generation.md'
 
 permissions:
   contents: write
 
 jobs:
   generate:
-    if: ${{ inputs.confirm == 'GENERATE' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
