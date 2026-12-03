@@ -47,6 +47,7 @@ jobs:
           rm -rf LeadFlow
 
       - name: Restore and build backend
+        working-directory: aspnet-core
         run: |
           dotnet restore
           dotnet build --no-restore --configuration Release
