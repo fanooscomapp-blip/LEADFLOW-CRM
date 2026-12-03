@@ -1,0 +1,72 @@
+name: Generate ABP Angular application
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type GENERATE to create the application source code"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    if: ${{ inputs.confirm == 'GENERATE' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install .NET 11 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install ABP CLI and Yarn
+        run: |
+          dotnet tool install --global Volo.Abp.Cli
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+          npm install --global yarn@1.22.22
+
+      - name: Generate official ABP layered Angular solution with PostgreSQL
+        run: |
+          abp new LeadFlow -t app -u angular --database-management-system PostgreSQL --legacy --create-solution-folder --version 11.0.0 --skip-migrations --skip-migrator
+
+      - name: Copy generated solution into repository root
+        run: |
+          test -d LeadFlow
+          cp -a LeadFlow/. .
+          rm -rf LeadFlow
+
+      - name: Restore and build backend
+        run: |
+          dotnet restore
+          dotnet build --no-restore --configuration Release
+
+      - name: Install and build Angular frontend
+        working-directory: angular
+        run: |
+          yarn install --frozen-lockfile
+          yarn build
+
+      - name: Commit generated source code
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No generated changes detected."
+            exit 1
+          fi
+          git commit -m "Generate LeadFlow ABP Angular application with PostgreSQL"
+          git push origin HEAD:main
